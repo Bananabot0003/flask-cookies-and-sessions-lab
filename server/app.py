@@ -27,7 +27,20 @@ def index_articles():
 
 @app.route('/articles/<int:id>')
 def show_article(id):
-    pass
+    session['page_views'] = session.get('page_views', 0) + 1
+
+    if session['page_views'] > 3:
+        return make_response(
+            {'message': 'Maximum pageview limit reached'},
+            401
+        )
+
+    article = db.session.get(Article, id)
+
+    if article is None:
+        return make_response({'message': 'Article not found'}, 404)
+
+    return make_response(ArticleSchema().dump(article), 200)
 
 
 if __name__ == '__main__':
